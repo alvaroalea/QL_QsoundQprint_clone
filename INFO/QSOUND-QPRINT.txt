@@ -1,0 +1,1111 @@
+QSOUND/QPRINT - MANUAL (TEXT VERSION)
+=====================================
+
+PART 1  Transcription of QSOUND-QPRINT.pdf (22 pages).
+PART 2  SuperBASIC commands of ROM V1.32: the ones missing in the manual,
+        and corrections to the ones it describes. This part is NOT in the
+        original manual.
+
+About the transcription: the wording and the mistakes of the original are
+kept. Only the line breaks and the spacing change, and the tables and
+drawings are redone with characters. [n] marks a command or routine with a
+correction in part 2 (section 2.n).
+
+
+
+######################################################################
+PART 1 - THE ORIGINAL MANUAL
+######################################################################
+
+
+---------------------------------------------------------------- PAGE 1
+
+                          QSOUND / QPRINT
+
+This upgrade adds to the good characteristics of the QL a 'real' sound
+generation facility and a parallel printer interface.
+
+Fitting the board
+-----------------
+Ensure that the QL is disconnected from the mains. If you do not you may
+damage the QL, the QSOUND/QPRINT board or both.
+Remove the rectangular plastic cover on the left hand side of your QL
+which covers the expansion bus slot. This may require some effort.
+Now push the QSOUND/QPRINT board firmly in the expansion slot. This may
+take also a little effort. You should be able to feel when the board is
+firmly in place.
+
+To test your new upgrade connect the QL to the mains. After the usual
+memory test screen, the TV/Monitor selection screen will appear with an
+additional copyright message from the QSOUND/QPRINT board. If you have
+connected an amplifier you should hear a short sound like a bell:
+QSOUND/QPRINT tells you that it is OK! After pressing F1 (or F2) you can
+use the full power of your QSOUND/QPRINT expansion.
+To connect an amplifier to the QSOUND/QPRINT card, there is a 3.5 mm cinch
+socket on the left hand side of the card. You will also find a centronics
+compatible printer interface there.
+
+Obligatory notice
+QL, QDOS, Microdrive and SuperBASIC are trade marks of Sinclair Research
+Ltd.
+ABACUS, ARCHIVE, EASEL and QUILL are trade marks of Psion Ltd.
+
+
+---------------------------------------------------------------- PAGE 2
+
+                         PARALLEL INTERFACE
+
+Use
+---
+After powering up and initialisation you can use a new QL device named
+PAR.
+You can connect a centronics compatible printer to the parallel interface
+and use it via the device name PAR.
+A procedure to list the actual SuperBASIC program to a printer connected
+to the PAR port could look like this:
+
+          30000 DEFine PROCedure llist
+          30001   OPEN #3,PAR : LIST #3 : CLOSE #3
+          30002 END DEFine
+
+Buffers
+-------
+You can use a part of the QL's RAM as a buffer for efficient print
+spooling. Its size in blocks of 512 bytes must be specified in the OPEN
+command as in the following examples:
+
+          OPEN #3, PAR_1                512 byte buffer
+          OPEN #3, PAR_32               16 kbyte buffer
+
+The maximum buffer size is 63 kbytes.
+
+Options
+-------
+Two options are accepted as part of the device name.
+
+PARC_<bfsize>   The 'C' flag is used if the <LF> character (chr$(10))
+                should be converted to a <CR> character (chr$(13)).
+
+PARF_<bfsize>   The 'F' flag is used if a <FF> character should be sent
+                when the channel is closed.
+
+PARCF_<bfsize>  Combination of the two flags is allowed.
+
+SER emulation
+-------------
+Using the new PAR_USE command you can get the benefits of your new
+parallel interface without changing existing programs. This command
+accepts a three character device name (with or without string quotes) as a
+parameter.
+
+PAR_USE SER     will emulate the SER ports of the QL. All output sent to
+                the serial port will be send to the new PAR device.
+
+Psion software
+--------------
+If you want to use the PAR interface with ABACUS, ARCHIVE EASEL and QUILL
+you may include the PAR_USE command in the corresponding boot program.
+Alternativly, you can also change the printer driver with the
+
+---------------------------------------------------------------- PAGE 3
+
+INSTALL_BAS program supplied with the Psion software package: Load and run
+the program and choose the Microdrive as required. Choose the PAR port
+option by pressing the space bar. Get the list of printer parameters by
+pressing F2. Change the PORT by pressing either the left or right cursor
+key and then type 'PAR' as the valid device name.
+Don't use a buffer unless you have a memory expansion as the Psion
+programs use the entire RAM of an unexpanded QL.
+Don't add the flags 'C' or 'F'. You can obtain these options specifying
+the END OF LINE code as CR and by including FF in the POSTAMBLE CODE,
+respectively.
+
+
+---------------------------------------------------------------- PAGE 4
+
+                   ADDITIONAL SUPERBASIC COMMANDS
+
+The QSOUND/QPRINT firmware consists of 30 new SuperBASIC commands which
+allow you to utilize the PAR interface and the full capability of the
+sound chip. A few useful procedures/functions are also included.
+The commands are described below. Parameters enclosed in < > are optional.
+The default window is #1.
+
+BELL                 procedure                                      [2.1]
+                     causes the sound chip to emit a short bell like
+                     sound
+
+CONTROL              procedure                                      [2.2]
+                     creates a job which opens a window in the upper
+                     right-hand corner of the screen shows the number of
+                     the job that is currently ready to receive input
+                     (i.e. whose cursor is flashing)
+
+CUR_FLASH f          procedure                                      [2.3]
+                     changes the flashing rate of the cursor
+                     f = 0   normal
+                     f = 1   medium
+                     f = 2   high
+
+CURDIS <#n>          procedure
+                     disables the cursor in window #n
+
+CURSEN <#n>          procedure
+                     enables the cursor in window #n
+                     The INKEY$ command doesn't show a cursor. The
+                     following function also returns the character
+                     corresponding to the key pressed but shows a
+                     flashing cursor for the number of frames specified
+                     in wait:
+
+                     DEFine FUNction getkey$(chn, wait)
+                       CURSEN #chn
+                       r$=INKEY$(#chn, wait)
+                       CURDIS #chn
+                       RETurn r$
+                     END DEFine
+
+m = D_MODE           function
+                     returns the current display mode
+                     m = 4 high resolution (4 colours)
+                     m = 8 low resolution (8 colours)
+
+
+---------------------------------------------------------------- PAGE 5
+
+t = D_TYPE           function
+                     returns the current display type (which determines
+                     the default windows)
+                     t = 0 monitor
+                     t = 1 TV
+
+DOWN <#n>            procedure
+                     moves the cursor in window #n one row down
+
+EXPLODE              procedure                                      [2.1]
+                     causes the sound chip to emit an explosion like
+                     noise
+
+HOLD                 procedure                                      [2.4]
+                     stops all interrupt sound lists
+
+HOLD n               procedure                                      [2.4]
+                     stops the interrupt sound list n (1 .. 3)
+
+LEFT <#n>            procedure
+                     moves the cursor in window #n one column to the left
+
+LIST_AY r0 .. r13    procedure                                      [2.5]
+                     sends the value of r0 .. r13 to the registers
+                     0 .. 13 of the sound chip
+
+nno = NET_NR         function
+                     returns the network station number of your machine
+                     which was assigned by the SuperBASIC command NET
+
+NEW_FONT <#n>, add   procedure                                      [2.6]
+                     assigns the new character font at address add to
+                     window #n
+
+OLD_FONT <#n>        procedure
+                     assigns the standard QL font to window #n
+
+PAR_STOP             procedure                                      [2.7]
+                     clears the PAR device buffer and stops printing via
+                     the PAR port
+
+PAR_USE ddd          procedure                                      [2.8]
+                     renames the PAR device to the new three character
+                     name ddd. Useful for SER emulation.
+                     PAR_USE SER emulates the serial port 1.
+
+v = PEEK_AY (r)      function                                       [2.5]
+                     returns the contents of the register r of the sound
+                     chip
+
+
+---------------------------------------------------------------- PAGE 6
+
+PLAY n, sound$       procedure                                      [2.9]
+                     puts the string sound$ into the interrupt list of
+                     the sound channel n (1 .. 3).
+
+                     sound$ may contain various characters (case is not
+                     distinctive) to denote
+
+                     notes: C D E F G A H
+                          (H corresponding to B, HB to Bflat)
+                     sharps: #
+                     flats: b
+                     rests: p (one length unit)
+
+                     change octave: o0 o1 .. o7
+                       (default: o2)
+                     change volume: v0 v1 .. v15
+                       (default: v0)
+                       v16 switches to wrap control
+                     duration of note in 1/50 sec: l0 .. l255
+                       (default: l5)
+                     change noise frequence: n0 n1 .. n31
+                       (default: n0)
+                     determine wrap curve: w0 w1 .. w15
+                       (default: w0)
+                     change length of wrap: x0 x1 .. x32767
+                       (default is x0)
+
+                     synchronisation stop: S
+                       causes a sound channel to wait
+                     activate a waiting channel: r1 r2 r3
+
+                     Sound example (try it):
+
+                     PLAY 1,'pr15o4sCDEFGAHo5CDEFGAHp'
+                     PLAY 2,'pv15o2r1CDEFGAHo3CDEFGAHp'
+
+POKE_AY r,v          procedure                                      [2.5]
+                     sets one of the registers (0 .. 13) of the sound
+                     processor to value v (0 .. 255)
+
+vno$ = QDOS$         function
+                     returns the version number of your QDOS operating
+                     system
+
+RELEASE              procedure                                      [2.4]
+                     causes all interrupt sound lists to be played
+
+RELEASE n            procedure                                      [2.4]
+                     causes the sound list n (1 .. 3) to be played
+
+
+---------------------------------------------------------------- PAGE 7
+
+RIGHT <#n>           procedure
+                     moves the cursor in window #n one column to the
+                     right
+
+SHOOT                procedure                                      [2.1]
+                     causes the sound chip to emit a noise like a shot
+
+SOUND                procedure
+                     clears all sounds played by the sound chip. All
+                     tunes in the sound interrupt lists created whith the
+                     PLAY command are cleared.
+
+SOUND n              procedure
+                     clears the sound channel n (1 ..3) and the
+                     corresponding interrupt list
+
+SOUND n,f,v          procedure                                     [2.10]
+                     sets the sound output to sound channel n to the
+                     frequency f (400 ... 5000 Hz) and the volume v
+                     (0 .. 15)
+
+UP <#n>              procedure
+                     moves the cursor in window #n one row up
+
+
+---------------------------------------------------------------- PAGE 8
+
+    MACHINE CODE PROGRAMMING WITH THE AY-3-8910 SOUND PROCESSOR
+
+The QSOUND/QPRINT card could theoretical occupy any of the 16 expansion
+slots recognized by QDOS. To find the actual base address, read the system
+variable SV.AYBAS. The address to jump to is in the sustem variable
+SV.AYJMP.                                                          [2.11]
+The sound procrssor control routines are called with a code in the
+register D0 of the MC68000 (like the QDOS trap routines).
+A call to the routine AY.RDREG ( which reads a register of the AY-3-8910)
+should look like this:
+
+MOVEQ     #AY.RDREG,D0        code for AY-routine
+MOVEQ     #0,D2               read register $00
+MOVE.L    SV.AYJMP,A0         get address to jump to
+JSR       (A0)                do it
+
+A QDOS error code will be returned in D0.
+
+
+---------------------------------------------------------------- PAGE 9
+
+                    ROUTINE AND ADDRESS SUMMARY
+
+                        ADDRESS DEFINITIONS
++--------------------------------------------------------------------+
+| Name          Address         Description                          |
++--------------------------------------------------------------------+
+| SV.AYBAS      $28160 long     Base address of the firmware         |
+| SV.AYJMP      $28164 long     Start address for machine code       |
+|                               routines                             |
++--------------------------------------------------------------------+
+
+                     ROUTINES FOR SOUND CONTROL
++--------------------------------------------------------------------+
+| D0            Name            Description                          |
++--------------------------------------------------------------------+
+| $00           AY.RESET        clears sound, stops noise            |
+| $01           AY.WRREG        writes one AY-3-8910 register        |
+| $02           AY.RDREG        reads one AY-3-8910 register         |
+| $03           AY.WRALL        writes all (0 .. 13) registers       |
+| $04           AY.RDALL        reads all (0 .. 15) registers        |
+| $05           AY.PLAY         plays a tune                         |
+| $06           AY.TSTPL        status query                         |
+| $07           AY.HOLD         causes a sound channel to wait       |
+| $08           AY.RELSE        releases a waiting channel           |
+| $09           AY.NOISE        emits a predefined noise             |
+| $0A           AY.SOUND        emits a user-defined sound           |
++--------------------------------------------------------------------+
+
+                            HARDWARE KEY
++--------------------------------------------------------------------+
+| Name          Address         Description                          |
++--------------------------------------------------------------------+
+| AY.PORTA      $8000           PIA-Dataport A                       |
+| AY.CTRLA      $8001           Control port A                       |
+| AY.PORTB      $8002           PIA-Dataport B                       |
+| AY.CTRLB      $8003           Control port B                       |
++--------------------------------------------------------------------+
+
+
+--------------------------------------------------------------- PAGE 10
+
+D0 = $00                                                      AY.RESET
+
+Clears the sound.
+
+Call parameters                    Return parameters
+D1                                 D1 undefined
+D2                                 D2 undefined
+D3                                 D3 preserved
+
+A0                                 A0 preserved
+A1                                 A1 undefined
+                                   A5 undefined
+
+ERROR RETURNS
+          None
+
+NOTES
+          Also clears all sound interrupt lists.
+
+
+--------------------------------------------------------------- PAGE 11
+
+D0 = $01                                                      AY.WRREG
+
+Writes a value to AY-3-8910 register.
+
+Call parameters                    Return parameters
+D1.B value                         D1 preserved
+D2.B register                      D2 preserved
+D3                                 D3 preserved
+
+A0                                 A0 preserved
+A1                                 A1 preserved
+                                   A5 undefined
+
+ERROR RETURNS
+          ERR.OR    Invalid register number (>13)
+
+NOTES
+          Please note, that only registers 0 .. 13 are used. The other
+          ports are used for the PAR interface. Bit 6 and 7 of register
+          7 remain unchanged. They are also used for port managing.
+
+
+--------------------------------------------------------------- PAGE 12
+
+D0 = $02                                                      AY.RDREG
+
+Reads a AY-3-8910 register.
+
+Call parameters                    Return parameters
+D1                                 D1 value read
+D2.B register                      D2 preserved
+D3                                 D3 preserved
+
+A0                                 A0 preserved
+A1                                 A1 preserved
+                                   A5 undefined
+
+ERROR RETURNS
+          ERR.OR    Invalid register number (>15)
+
+
+--------------------------------------------------------------- PAGE 13
+
+D0 = $03                                                      AY.WRALL
+
+Writes all registers (0 .. 13) of the AY-3-8910.
+
+Call parameters                    Return parameters
+D1                                 D1 undefined
+D2                                 D2 undefined
+D3                                 D3 preserved
+
+A0                                 A0 preserved
+A1.L pointer to datablock          A1 undefined
+                                   A5 undefined
+
+ERROR RETURNS
+          None
+
+NOTES
+          The datablock must contain 14 bytes with the values for the
+          registers in ascending order ($00 = r0 .. $0C = r13).
+
+
+--------------------------------------------------------------- PAGE 14
+
+D0 = $04                                                      AY.RDALL
+
+Reads all registers (0 .. 15) of the AY-3-8910.
+
+Call parameters                    Return parameters
+D1                                 D1 undefined
+D2                                 D2 undefined
+D3                                 D3 preserved
+
+A0                                 A0 preserved
+A1.L pointer to buffer             A1 undefined
+                                   A5 undefined
+
+ERROR RETURNS
+          None
+
+NOTES
+          The 16 byte buffer contains the values of the registers in
+          ascending order ($00 = r0 .. $10 = r15).
+
+
+--------------------------------------------------------------- PAGE 15
+
+D0 = $05                                                       AY.PLAY
+
+Puts a string to the interrupt sound list.
+
+Call parameters                    Return parameters
+D1.B AY-channel                    D1 undefined
+D2                                 D2 preserved
+D3                                 D3 preserved
+
+A0.L pointer to the string         A0 undefined
+A1                                 A1 preserved
+                                   A5 undefined
+
+ERROR RETURNS
+          ERR.OR    AY-channel was not 1, 2 or 3.
+          ERR.BP    String contains undefined sound items.
+
+NOTES
+          The string must be preceded by a word containing the string
+          length.
+
+
+--------------------------------------------------------------- PAGE 16
+
+D0 = $06                                                      AY.TSTPL
+
+Returns the status of a AY-3-8910 channel buffer.
+
+Call parameters                    Return parameters
+D1.B AY-channel                    D1 status
+D2                                 D2 preserved
+D3                                 D3 preserved
+
+A0                                 A0 preserved
+A1                                 A1 preserved
+                                   A5 undefined
+
+ERROR RETURNS
+          ERR.OR    AY-channel was not 1, 2 or 3.
+          ERR.NO    Sound list doesn't exist.
+
+NOTES
+          Status return in D0: 0 waiting
+                               1 playing
+
+
+--------------------------------------------------------------- PAGE 17
+
+D0 = $07                                                       AY.HOLD
+
+Suspends playing a sound list.
+
+Call parameters                    Return parameters
+D1.B AY-channel                    D1 undefined
+D2                                 D2 undefined
+D3                                 D3 undefined
+
+A0                                 A0 undefined
+A1                                 A1 undefined
+                                   A5 undefined
+
+ERROR RETURNS
+          ERR.OR    AY-channel was not 0,1,2 or 3.
+          ERR.NO    Sound list doesn't exist.
+
+NOTES
+          AY-channel number 0 stops playing on all channels.
+
+
+--------------------------------------------------------------- PAGE 18
+
+D0 = $08                                                      AY.RELSE
+
+Releases a suspended sound list.
+
+Call parameters                    Return parameters
+D1.B AY-channel                    D1 undefined
+D2                                 D2 undefined
+D3                                 D3 undefined
+
+A0                                 A0 undefined
+A1                                 A1 undefined
+                                   A5 undefined
+
+ERROR RETURNS
+          ERR.OR    AY-channel was not 0,1,2 or 3.
+          ERR.NO    Sound list doesn't exist.
+
+NOTES
+          AY-channel number 0 causes all channels to continue.
+
+
+--------------------------------------------------------------- PAGE 19
+
+D0 = $09                                                      AY.NOISE
+
+Causes the sound processor to emit predefined noises.
+
+Call parameters                    Return parameters
+D1.B noise                         D1 undefined
+D2                                 D2 undefined
+D3                                 D3 preserved
+
+A0                                 A0 preserved
+A1                                 A1 undefined
+                                   A5 undefined
+
+ERROR RETURNS
+          ERR.BP    noise >2
+
+NOTES
+          Values of noise:    0  explosion
+                              1  gunshot
+                              2  bell
+
+
+--------------------------------------------------------------- PAGE 20
+
+D0 = $0A                                                      AY.SOUND
+
+Emits a sound with a specific frequency and volume on the chosen channel.
+
+Call parameters                    Return parameters
+D1.B AY-channel                    D1 undefined
+D2.W frequency                     D2 undefined
+D3.B volume                        D3 undefined
+A0                                 A0 preserved
+A1                                 A1 preserved
+                                   A5 undefined
+
+ERROR RETURNS
+          ERR.BP    AY-channel was not 1, 2 or 3.
+          ERR.OR    Frequency was out of range.
+
+NOTES
+          The valid frequency is 400 .. 5000 Hz.
+          The valid volume code is 0 .. 15.
+
+
+--------------------------------------------------------------- PAGE 21
+
+            REGISTERS OF THE AY-3-8910 SOUND PROCESSOR
+
+The sound processor AY-3-8910 works with a 0.75 MHz time frequency on the
+QL. It uses 16 read/write registers. The use of the registers is described
+below.
+
++--------------------------------------------------------------------+
+| reg                     bit   7    6    5    4    3    2    1    0 |
++--------------------------------------------------------------------+
+| $00  chn A tone         LSB   7    6    5    4    3    2    1    0 |
+| $01  chn A              MSB   x    x    x    x    B    A    9    8 |
+| $02  chn B tone         LSB   7    6    5    4    3    2    1    0 |
+| $03  chn B              MSB   x    x    x    x    B    A    9    8 |
+| $04  chn C tone         LSB   7    6    5    4    3    2    1    0 |
+| $05  chn C              MSB   x    x    x    x    B    A    9    8 |
+| $06  noise period             x    x    x    x    3    2    1    0 |
+| $07  release                 ioB  ioA   nC   nB   nA   sC   sB   sA|
+| $08  chn A amplitude          x    x    x    w    3    2    1    0 |
+| $09  chn B amplitude          x    x    x    w    3    2    1    0 |
+| $0A  chn C amplitude          x    x    x    w    3    2    1    0 |
+| $0B  wrap period        LSB   7    6    5    4    3    2    1    0 |
+| $0C  wrap period        MSB   F    E    D    C    B    A    9    8 |
+| $0D  wrap curve               x    x    x    x    w3   w2   w1   w0|
+| $0E  I/O port A               7    6    5    4    3    2    1    0 |
+| $0F  I/O port B               7    6    5    4    3    2    1    0 |
++--------------------------------------------------------------------+
+
+NOTES
+
+x: bit not used
+ioA: If bit is set then port A is input channel else it is output channel.
+ioB: If bit is set then port B is input channel else it is output channel.
+nA .. nC: If bit is reset channel is emitting noise.
+sA .. sC: If bit is reset channel is emitting sound.
+w0 .. w3: Wrap curve (cf. page 22)
+w: Bit activates wrap control.
+
+Registers $00 .. $05 define the pitch of the channel. Two registers define
+a note. The main time is divided by 16. By counting down the
+12-bit-counter the output frequency is generated.
+
+Register $06 defines the noise frequency. This works like the pitch
+control but with 5 bits only.
+
+Register $07 releases the sources. It selects silence, sound, noise or
+sound and noise for each channel.
+
+
+--------------------------------------------------------------- PAGE 22
+
+Registers $08 .. $0A define the volume. The four LSBits denote the volume
+in logarithmic steps. The w-bit activates the wrap control.
+
+Registers $0B and $0C define a 16 bit wrap period.
+
+Register $0D selects the wrap curve as shown below.
+
+  w3 w2 w1 w0    wrap curve
+
+  0  0  x  x     \_______________    falls, then stays low
+  0  1  x  x     /|______________    rises, drops, then stays low
+  1  0  0  0     \|\|\|\|\|\|\|\     falls, repeated
+  1  0  0  1     \_______________    falls, then stays low
+  1  0  1  0     \/\/\/\/\/\/\/\/    falls and rises, repeated
+                   ______________
+  1  0  1  1     \|                  falls, jumps up, then stays high
+  1  1  0  0     /|/|/|/|/|/|/|/|    rises, repeated
+                  _______________
+  1  1  0  1     /                   rises, then stays high
+  1  1  1  0     /\/\/\/\/\/\/\/\    rises and falls, repeated
+  1  1  1  1     /|______________    rises, drops, then stays low
+
+  (The descriptions in words are not in the original, that has a drawing.)
+
+Registers $0E and $0F describe the state of port A and port B.
+
+
+
+######################################################################
+PART 2 - SUPERBASIC COMMANDS OF ROM V1.32
+######################################################################
+
+This part is not in the original manual. It was written by reading the
+sources in SRC/V1.32, that assemble to a file identical to
+ROM/Qsound_V1.32.rom. It describes what the code does; the examples have
+not been run for this document. SRC/V1.32/BUGS.md lists the differences
+with V1.31.
+
+The manual speaks of 30 commands. The ROM has 46: 38 procedures and 8
+functions. The manual describes 26 of them. The other 20 are:
+
+  Sound          ENVELOPE  PLAYING
+  Printer        ENGLISH  AMERICAN  GRAPHIC  GERMAN  FRENCH  SPANISH
+                 ITALIAN  TRANSLATE
+  Information    SYSTEM  CHANNELS  EXTRAS
+  Keyboard       REP_DELAY  REP_FREQ
+  Screen         HOME
+  Jobs, files    RJOB_A  EXCHG
+  Mathematics    SGN  FRAC
+
+Conventions: < > is an optional parameter, as in the manual; do not type
+the brackets. The default window is #1. A frame is 1/50 s (1/60 s in 60 Hz
+machines). "PSG" is the AY-3-8910.
+
+
+======================================================================
+1. COMMANDS THAT ARE NOT IN THE MANUAL
+======================================================================
+
+---- Sound -----------------------------------------------------------
+
+ENVELOPE s,p         procedure
+                     sets the wrap curve (envelope) of the PSG
+                     s = 0 .. 15     curve, see the table in page 22
+                     p = 0 .. 4095   period
+
+                     It is heard only in the channels with volume 16
+                     (SOUND n,f,16 or v16 in PLAY). There is only one
+                     envelope, shared by the three channels.
+
+                     Each ramp of the curve lasts p * 256 / 750000 s,
+                     about 0.34 ms for each unit: 4095 is 1.4 s. The x
+                     command of PLAY accepts longer periods.
+
+                     Each ENVELOPE starts the curve again.
+                     Values out of these limits: "out of range".
+
+                       SOUND 1,1000,16
+                       ENVELOPE 0,3000 : REMark sound that fades out
+
+s = PLAYING(n)       function
+                     state of the sound list n (1 .. 3)
+                     s = 1   it is being played
+                     s = 0   it has ended, or it is waiting (HOLD, or s
+                             in PLAY)
+                     If the channel has no list, because PLAY was not
+                     used or SOUND removed it, the error is "channel not
+                     open". Other values of n: "out of range".
+
+---- Printer characters ----------------------------------------------
+
+Every character sent to PAR goes through a table of 256 codes just before
+it is printed. These commands change the table. Characters that are still
+in the buffer are printed with the new table. The table is not used for
+other devices.
+
+ENGLISH              procedures
+AMERICAN             no translation, every code is printed as it is. The
+GRAPHIC              three are the same command. This is the state after
+                     a reset. Use it to print graphics, since the other
+                     tables would change some of the bytes.
+
+GERMAN               procedures
+FRENCH               translate the national characters of the QL to the
+SPANISH              codes of the 7 bit national set of the printer, that
+ITALIAN              must be selected in the printer itself. Each one
+                     starts from an empty table, so TRANSLATE changes
+                     are lost.
+
+                     QL code -> printed code, in hexadecimal:
+
+                     GERMAN   B6 -> 40  section sign
+                              A0 -> 5B  A umlaut     80 -> 7B  a umlaut
+                              A4 -> 5C  O umlaut     84 -> 7C  o umlaut
+                              A7 -> 5D  U umlaut     87 -> 7D  u umlaut
+                              9C -> 7E  sharp s
+
+                     FRENCH   8D -> 40  a grave      83 -> 7B  e acute
+                              BA -> 5B  degree       9A -> 7C  u grave
+                              88 -> 5C  c cedilla    90 -> 7D  e grave
+                              B6 -> 5D  section sign
+                              A8 -> 7E  C cedilla (the French 7 bit set
+                                        has the diaeresis in 7E)
+
+                     SPANISH  B3 -> 5B  inverted exclamation mark
+                              A9 -> 5C  N tilde
+                              B4 -> 5D  inverted question mark
+                              89 -> 7C  n tilde
+
+                     ITALIAN  BA -> 5B  degree       97 -> 7C  o grave
+                              83 -> 5D  e acute      90 -> 7D  e grave
+                              9A -> 60  u grave      94 -> 7E  i grave
+                              8D -> 7B  a grave
+
+TRANSLATE a$,b$      procedure
+                     prints the character a$ as b$. Both must have
+                     exactly one character, otherwise "bad parameter".
+                     It changes one entry of the current table, so it can
+                     be used several times, and after GERMAN etc.
+                     ENGLISH removes all the changes.
+
+                       TRANSLATE '0','O'
+                       TRANSLATE CHR$(96),CHR$(35) : REMark pound sign
+
+---- Information -----------------------------------------------------
+
+SYSTEM <#n>          procedure
+                     prints information about the system in window #n:
+
+                       QDOS Version 1.10 - ROM JS
+                       Caps lock
+                       Repeat 2 after 30
+                       Directory devices:
+
+                       MDV
+
+                     (The versions and devices are only an example.)
+                     With Minerva the first line is like this:
+                       QDOS Version 1.98a1 - ROM Minerva
+                     V1.31 prints garbage there with Minerva.
+                     "Caps lock" appears only when it is on. "Repeat 2
+                     after 30" is the auto-repeat of the keyboard: a key
+                     repeats every 2 frames after being held for 30. See
+                     REP_FREQ and REP_DELAY.
+
+                     "Directory devices" are the names of the drivers
+                     installed for devices that hold files and have a
+                     directory (DIR): MDV for the microdrives, and those
+                     added by other cards or programs, such as FLP
+                     (floppy disk), WIN (hard disk) or RAM (RAM disk).
+                     They are printed in one line, separated by spaces,
+                     in the order of the system list. Only the name of
+                     the driver is shown: not the number of drives, nor
+                     if there is a cartridge or disk in them. PAR, SER,
+                     CON, SCR and the like are not directory devices, and
+                     do not appear.
+
+CHANNELS <#n>        procedure
+                     lists in window #n the channels of SuperBASIC, with
+                     what each one is:
+                       Screen 448x200a32x16   window: width x height, "a",
+                                              and position x, y
+                       a file name            without its device
+                       Not open               closed
+                       No ident; length nn    anything else: size of its
+                                              definition block, in bytes
+                     CTRL-SPACE stops the list.
+
+EXTRAS <#n>          procedure
+                     lists in window #n the machine code procedures and
+                     functions added to SuperBASIC, by this card or by
+                     any other extension. The ones of the QL ROM are not
+                     listed.
+
+---- Keyboard --------------------------------------------------------
+
+REP_DELAY n          procedure
+                     frames that a key has to be held before it repeats
+
+REP_FREQ n           procedure
+                     frames between repetitions. A lower value is faster.
+
+                     The value is not checked. SYSTEM shows both.
+
+                       REP_DELAY 15 : REP_FREQ 1 : REMark fast
+                       REP_DELAY 30 : REP_FREQ 2 : REMark usual values
+
+---- Screen ----------------------------------------------------------
+
+HOME <#n>            procedure
+                     moves the cursor of window #n to the top left corner
+                     (0,0) and enables it, as CURSEN does. It does not
+                     clear the window. Use CURDIS to disable the cursor.
+
+---- Jobs and files --------------------------------------------------
+
+RJOB_A               procedure
+                     removes ALL the jobs except SuperBASIC, without
+                     asking. Unsaved work in them is lost. It also
+                     removes the jobs of CONTROL and EXCHG.
+
+EXCHG file,old$,new$ procedure
+                     replaces every old$ by new$ inside a file.
+
+                     file   with or without quotes. If it is not found,
+                            it is tried again with the default data
+                            directory, if the system has one.
+                     old$   1 to 16 characters
+                     new$   same length as old$
+                     Upper and lower case letters are the same when
+                     searching. new$ is written exactly as given.
+
+                     WARNING: the file is modified in place, there is no
+                     copy nor undo. It works with any file, not only with
+                     text. Work on a copy.
+
+                     The work is done by a job called "Exchange", so the
+                     command returns at once, and errors that happen
+                     later are not reported. The file is in use until the
+                     job ends.
+
+                     Any problem opening the file gives "not found".
+                     Empty strings, more than 16 characters or different
+                     lengths give "bad parameter".
+
+                       EXCHG mdv1_letter_txt,'colour','COLOUR'
+
+---- Mathematics -----------------------------------------------------
+
+s = SGN(x)           function
+                     sign of x: -1 negative, 0 zero, 1 positive
+
+f = FRAC(x)          function
+                     fractional part of x, always positive:
+                     ABS(x)-INT(ABS(x)). FRAC(-2.75) is 0.75
+                     The integer part has to fit in a SuperBASIC integer
+                     (up to 32767).
+
+
+======================================================================
+2. CORRECTIONS TO THE COMMANDS OF THE MANUAL
+======================================================================
+
+The commands that are not here (CURDIS, CURSEN, D_MODE, D_TYPE, DOWN,
+LEFT, NET_NR, OLD_FONT, QDOS$, RIGHT, UP, SOUND, SOUND n) work as the
+manual says.
+
+2.1  BELL, EXPLODE, SHOOT
+
+     They write all the registers of the PSG, so they cut whatever is
+     sounding in the three channels, and they change the envelope. The
+     lists of PLAY are not stopped, and will go on writing their notes on
+     top.
+
+2.2  CONTROL
+
+     It shows the name of the job (10 characters at most) and its number.
+     The window has 148 x 32 pixels at 352,0. If the job is already
+     running, a second CONTROL does nothing. There is no command to
+     remove it alone; its name is "Input Control", and RJOB_A removes it
+     with all the others.
+
+2.3  CUR_FLASH f
+
+     f = 0, 1, 2 gives 12, 7 and 3 frames. Other values: "bad parameter".
+
+2.4  HOLD, RELEASE
+
+     HOLD stops the list, but not the sound: the note being played goes
+     on until RELEASE, or until SOUND n silences it (SOUND n also deletes
+     the list).
+
+     HOLD 0 and RELEASE 0 are the same as without parameters.
+     If the channel has no list the error is "channel not open". With n
+     over 3, HOLD gives "bad parameter" and RELEASE "out of range".
+
+     In V1.31 HOLD and RELEASE without parameters do nothing.
+
+2.5  LIST_AY, PEEK_AY, POKE_AY
+
+     LIST_AY needs exactly 14 values, separated by commas:
+       LIST_AY 100,0,101,0,0,0,0,248,16,16,0,0,4,0 : REMark as BELL
+
+     The bits 6 and 7 of register 7 are always set to 1, whatever the
+     value is, because they control the printer port.
+
+     PEEK_AY does not read the chip but a copy in RAM of the last values
+     written. Registers 14 and 15, the printer port, are not kept in it
+     and always read 0. No error is given for other numbers: only the
+     lower 4 bits are used.
+
+     POKE_AY with registers 14 and up gives "out of range". V1.31
+     accepted 14 and 15.
+
+2.6  NEW_FONT <#n>
+
+     There is no address parameter. It assigns to the window the
+     alternative font contained in this ROM (codes 32 to 127). With an
+     address the result is an error, "bad parameter" in general.
+     To use a font of your own another toolkit is needed.
+
+2.7  PAR_STOP
+
+     It throws away the buffer and what was waiting in it. If the PAR
+     channel is still open, it remains open, and what is printed
+     afterwards goes to the printer without a buffer.
+     It does nothing if there is no buffer.
+
+2.8  PAR_USE ddd
+
+     The name must have exactly 3 characters, otherwise "bad parameter".
+     The device is no longer called PAR; PAR_USE PAR restores the name.
+     The options are still valid with the new name: SERC, SERF_8...
+
+     After PAR_USE SER only the name SER is taken. SER1 and SER2 have a
+     digit that is not part of the PAR syntax, so they should still be
+     the real serial ports (not tested). The manual says "the SER ports"
+     in page 2 and "the serial port 1" in page 5.
+
+     In V1.31 this command has no effect when the program is in a real
+     ROM, because it tries to write the new name in it.
+
+2.9  PLAY n,sound$
+
+     Differences with the manual:
+
+     * The example of page 6 has a mistake: 'pr15...' has to be
+       'pv15...'. As printed it gives "out of range". The right one is:
+
+         PLAY 1,'pv15o4sCDEFGAHo5CDEFGAHp'
+         PLAY 2,'pv15o2r1CDEFGAHo3CDEFGAHp'
+
+     * Sharps and flats go BEFORE the note: '#C' is C sharp and 'bH' is B
+       flat. 'HB', as the manual says, plays H and makes flat the next
+       note.
+
+     * 'b' and 'B' are always a flat, never a note. The note B is H.
+
+     * The default octave is o4, not o2, and the octaves are o0 .. o9.
+
+     * A note or a pause lasts one frame more than the number of l: l5 is
+       6 frames (0.12 s) and l49 is one second.
+
+     * x accepts up to 65535.
+
+     * The pitch is lower than the name of the note. The values of the
+       table are the ones for a PSG with a clock of 1 MHz, and the card
+       uses 0.75 MHz, so everything sounds about 5 semitones lower: 'o4A'
+       is 330 Hz, not 440. The notes are in tune with each other, but not
+       with SOUND nor with other instruments.
+
+     Not explained in the manual:
+
+     * Volume is 0 at the start, so a new list is silent until a v.
+
+     * PLAY adds to the end of the list of that channel, and it keeps the
+       octave, length and volume that it had. It also starts the list,
+       even if it was stopped by HOLD or waiting in an s. SOUND n deletes
+       the list and goes back to the default values.
+
+     * PLAY does not wait for the end of the music. Use PLAYING(n):
+         REPeat w : IF NOT PLAYING(1) THEN EXIT w
+
+     * At the end of the list the last note goes on sounding. Finish with
+       a p or v0. p does not change the volume, it makes the tone so high
+       that it is not heard, so with noise on (n1 .. n31) the noise is
+       still heard: use v0, or n0 and p.
+
+     * n0 disables the noise. The frequency of the noise and the envelope
+       (n, w, x) are shared by the three channels.
+
+     * Spaces and any other character are not allowed.
+
+     * Each list has 4 Kbytes, and a note takes 3 bytes: about 1300
+       notes. When it is full the error is "not complete".
+
+     * After an error, the part of the string before it is already in the
+       list and will be played.
+
+     Errors: "bad parameter" if the channel is not 1 .. 3, the string is
+     empty or has wrong characters, or w is over 15. "Out of range" if v
+     is over 16, o over 9, or r is not 1 .. 3. A value of l over 255 is
+     not detected and gives a wrong length.
+
+2.10 SOUND n,f,v
+
+     * The real sound is one octave lower than f, half of the frequency.
+       The ROM calculates it for a clock of 1.5 MHz and the card uses
+       0.75 MHz. To hear 440 Hz use SOUND 1,880,15.
+
+     * The limits of f are not 400 .. 5000. Any value from 23 is
+       accepted. The error gets bigger as f goes up, since the period is
+       93750/f without decimals.
+
+     * v = 16 is valid, and uses the envelope (see ENVELOPE).
+
+     * It disables the noise of the channel. The list of PLAY of that
+       channel is not stopped.
+
+     * Values out of limits, also for n: "out of range".
+
+2.11 Other mistakes of the manual, not about SuperBASIC
+
+     * SV.AYBAS has the address of the work area of the driver in RAM,
+       not of the ROM.
+     * AY.RDREG accepts registers 0 .. 13, not 0 .. 15.
+     * AY.WRALL: the last byte of the block is $0D, not $0C.
+     * AY.RDALL reads 14 registers (0 .. 13), not 16.
+     * AY.PLAY and AY.HOLD give ERR.BP, not ERR.OR, if the channel is
+       wrong.
+     * AY.TSTPL returns the status in D1; D0 is the error code.
+     * There is one more routine, D0 = $0B: replaces the printer
+       character table with the 256 bytes at A1.
+     * Page 21: register $06 has 5 bits (4 .. 0), as the text below the
+       table says.
+     * Page 21: ioA and ioB are the other way round. In the AY-3-8910 a 1
+       makes the port an output, and that is how the ROM uses them.
+     * Page 9: the PIA is 8 Kbytes above the start of the ROM: $C2000 to
+       $C2003 with the card at $C0000.
