@@ -9,11 +9,13 @@
 ; as the original ayplay_exe. The memory must not be released.
 ;
 ; If the device is already there (ROM V1.94, or this file loaded before) it does
-; nothing. Without a QSound ROM it returns "not found".
+; nothing. When it is installed it prints its name and version in the channel #0.
+; Without a QSound ROM it returns "not found".
 ; ----------------------------------------------------------------------------
 
 QX_OPEN         equ     1               ; trap #2
 QX_CLOSE        equ     2
+QX_UT_MTEXT     equ     $d0             ; vector: print a string
 
         org     0                           ; position independent
 
@@ -35,7 +37,11 @@ QX_CLOSE        equ     2
         bne.s   qx_exit
         lea     qsd_block(pc),a4            ; the driver is used where it is
         bsr.s   qs_link
-        bra.s   qx_exit
+        suba.l  a0,a0                       ; channel #0
+        lea     qx_banner(pc),a1
+        movea.w QX_UT_MTEXT.w,a2
+        jsr     (a2)
+        bra.s   qx_ok                       ; installed, even if it can not print
 
 qx_close:
         moveq   #QX_CLOSE,d0
@@ -49,6 +55,12 @@ qx_exit:
 qx_name:
         dc.w    6
         dc.b    'QSOUND'
+
+qx_banner:
+        dc.w    qx_banner_end-qx_banner-2
+        dc.b    'Qsound Device Driver 0.1',10
+qx_banner_end:
+        even
 
         include 'qsdrv.asm'
         end

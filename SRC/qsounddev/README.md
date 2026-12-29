@@ -5,8 +5,10 @@ programs that need that device work with them, for example the original
 `ayplay_exe` (see [ayplay](../ayplay/README.md)).
 
     make           assemble qsounddev_bin
+    make install   and replace it in ../../qsound132.img
 
-It only needs vasm (`vasmm68k_mot`) and the files of this folder.
+It only needs vasm (`vasmm68k_mot`) and the files of this folder, and qltools
+for `make install`.
 
 On the QL, once, for example in the boot file:
 
@@ -15,6 +17,8 @@ On the QL, once, for example in the boot file:
 Without Toolkit II:
 
     a=RESPR(1024): LBYTES flp1_qsounddev_bin,a: CALL a
+
+When it is installed it prints `Qsound Device Driver 0.1` in the channel #0.
 
 It does nothing if there is already a `QSOUND` (V1.94, or loaded before) and
 gives "not found" without a QSound ROM. It stays until the QL is reset.
